@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards - Competências dos Entes Federativos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .progress-bar {
+            width: 100%;
+            max-width: 600px;
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .card-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            width: 600px;
+            height: 400px;
+            max-width: 90vw;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #ffffff, #f8f9fa);
+            color: #333;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .card-content {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .card-question {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 20px;
+        }
+
+        .device-text {
+            font-size: 1.1rem;
+            background: rgba(108, 117, 125, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+            margin-bottom: 20px;
+        }
+
+        .answer-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .answer-content {
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        .stats {
+            display: flex;
+            gap: 30px;
+            color: white;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .flip-hint {
+            position: absolute;
+            bottom: 10px;
+            right: 15px;
+            font-size: 0.9rem;
+            opacity: 0.6;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                height: 350px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .card-content {
+                font-size: 1.1rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📚 Competências dos Entes Federativos</h1>
+        <p>Sistema de Flashcards - Arts. 21 a 25, 30 e 32 da CF/88</p>
+    </div>
+
+    <div class="controls">
+        <button class="btn" onclick="previousCard()">⬅️ Anterior</button>
+        <button class="btn" onclick="shuffleCards()">🔀 Embaralhar</button>
+        <button class="btn" onclick="nextCard()">Próximo ➡️</button>
+        <button class="btn" onclick="resetProgress()">🔄 Reiniciar</button>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="stats">
+        <div class="stat-item">
+            <div class="stat-number" id="currentCard">1</div>
+            <div class="stat-label">Card Atual</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" id="totalCards">70</div>
+            <div class="stat-label">Total</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" id="studiedCards">0</div>
+            <div class="stat-label">Estudados</div>
+        </div>
+    </div>
+
+    <div class="card-container">
+        <div class="card" id="flashcard" onclick="flipCard()">
+            <div class="card-face card-front">
+                <div class="card-question">Qual é o tipo de competência?</div>
+                <div class="device-text" id="cardQuestion"></div>
+                <div class="flip-hint">Clique para ver a resposta</div>
+            </div>
+            <div class="card-face card-back">
+                <div class="answer-title">Resposta:</div>
+                <div class="answer-content" id="cardAnswer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const flashcards = [
+            {
+                question: "Emitir moeda",
+                answer: "Competência da União (material/administrativa) – Art. 21, VII, CF/88."
+            },
+            {
+                question: "Proteção e tratamento de dados pessoais",
+                answer: "Competência privativa da União (legislativa) – Art. 22, XXX, CF/88."
+            },
+            {
+                question: "Promover, no que couber, adequado ordenamento territorial, mediante planejamento e controle do uso, do parcelamento e da ocupação do solo urbano",
+                answer: "Competência dos Municípios (urbanística) – Art. 30, VIII, CF/88."
+            },
+            {
+                question: "Planejar e promover a defesa permanente contra as calamidades públicas, especialmente secas e inundações",
+                answer: "Competência da União (material/administrativa) – Art. 21, XVIII, CF/88."
+            },
+            {
+                question: "Educação, cultura, ensino e desporto",
+                answer: "Competência concorrente da União, Estados e DF (legislativa) – Art. 24, IX, CF/88."
+            },
+            {
+                question: "Cuidar da saúde e assistência pública, da proteção e garantia das pessoas com deficiência",
+                answer: "Competência comum (administrativa) da União, Estados, DF e Municípios – Art. 23, II, CF/88."
+            },
+            {
+                question: "Criar, organizar e suprimir distritos, observada a legislação estadual",
+                answer: "Competência dos Municípios (administrativa/organizacional) – Art. 30, IV, CF/88."
+            },
+            {
+                question: "Os Estados poderão instituir regiões metropolitanas, aglomerações urbanas e microrregiões, constituídas por agrupamentos de municípios limítrofes, para integrar funções públicas de interesse comum",
+                answer: "Competência dos Estados – Art. 25, § 4º, CF/88."
+            },
+            {
+                question: "A superveniência de lei federal sobre normas gerais suspende a eficácia da lei estadual no que lhe for contrário",
+                answer: "Competência concorrente (prevalência da lei federal) – Art. 24, § 4º, CF/88."
+            },
+            {
+                question: "Manter relações com Estados estrangeiros e participar de organizações internacionais",
+                answer: "Competência da União (material/administrativa) – Art. 21, I, CF/88."
+            },
+            {
+                question: "As rendas do Distrito Federal serão aplicadas prioritariamente em benefício de seu território",
+                answer: "Princípio da prioridade territorial das receitas do DF – Art. 32, § 3º, CF/88."
+            },
+            {
+                question: "Instituir e arrecadar os tributos de sua competência, bem como aplicar suas rendas",
+                answer: "Competência dos Municípios (tributária/financeira) – Art. 30, III, CF/88."
+            },
+            {
+                question: "Competência da polícia federal e das polícias rodoviária e ferroviária federais",
+                answer: "Competência privativa da União (legislativa) – Art. 22, XXII, CF/88."
+            },
+            {
+                question: "Explorar os portos marítimos, fluviais e lacustres",
+                answer: "Competência da União (material/administrativa) – Art. 21, XII, f, CF/88."
+            },
+            {
+                question: "Ao Distrito Federal são atribuídas as competências legislativas reservadas aos Estados e Municípios",
+                answer: "Competências cumulativas do Distrito Federal (estaduais + municipais) – Art. 32, § 1º, CF/88."
+            },
+            {
+                question: "Proteger o meio ambiente e combater a poluição em qualquer de suas formas",
+                answer: "Competência comum (administrativa) da União, Estados, DF e Municípios – Art. 23, VI, CF/88."
+            },
+            {
+                question: "Explorar os serviços e instalações de energia elétrica e o aproveitamento energético dos cursos de água, em articulação com os Estados",
+                answer: "Competência da União (material/administrativa) – Art. 21, XII, b, CF/88."
+            },
+            {
+                question: "Normas gerais de licitação e contratação em todas as modalidades para as administrações públicas diretas, autárquicas, fundacionais e empresas estatais",
+                answer: "Competência privativa da União (legislativa) – Art. 22, XXVII, CF/88."
+            },
+            {
+                question: "Promover a proteção do patrimônio histórico-cultural local, observada a legislação e a ação fiscalizadora federal e estadual",
+                answer: "Competência dos Municípios (cultural/patrimonial) – Art. 30, IX, CF/88."
+            },
+            {
+                question: "Os Estados organizam-se e regem-se pelas Constituições e leis que adotarem, observados os princípios desta Constituição",
+                answer: "Competência dos Estados (auto-organização) – Art. 25, caput, CF/88."
+            },
+            {
+                question: "Proteção ao patrimônio histórico, cultural, artístico, turístico e paisagístico",
+                answer: "Competência concorrente da União, Estados e DF (legislativa) – Art. 24, VII, CF/88."
+            },
+            {
+                question: "Organizar e manter o Poder Judiciário, o Ministério Público do Distrito Federal e dos Territórios e a Defensoria Pública dos Territórios",
+                answer: "Competência da União (material/administrativa) – Art. 21, XIII, CF/88."
+            },
+            {
+                question: "São reservadas aos Estados as competências que não lhes sejam vedadas por esta Constituição",
+                answer: "Competência residual dos Estados – Art. 25, § 1º, CF/88."
+            },
+            {
+                question: "Organizar e prestar, diretamente ou sob regime de concessão ou permissão, os serviços públicos de interesse local, incluído o de transporte coletivo, que tem caráter essencial",
+                answer: "Competência dos Municípios (administrativa) – Art. 30, V, CF/88."
+            },
+            {
+                question: "Defesa territorial, aeroespacial, marítima, defesa civil e mobilização nacional",
+                answer: "Competência privativa da União (legislativa) – Art. 22, XXVIII, CF/88."
+            },
+            {
+                question: "O Distrito Federal, vedada sua divisão em Municípios, reger-se-á por lei orgânica aprovada pela Câmara Legislativa",
+                answer: "Organização do Distrito Federal – Art. 32, caput, CF/88."
+            },
+            {
+                question: "Suplementar a legislação federal e a estadual no que couber",
+                answer: "Competência dos Municípios (legislativa suplementar) – Art. 30, II, CF/88."
+            },
+            {
+                question: "Zelar pela guarda da Constituição, das leis e das instituições democráticas e conservar o patrimônio público",
+                answer: "Competência comum (administrativa) da União, Estados, DF e Municípios – Art. 23, I, CF/88."
+            },
+            {
+                question: "Registros públicos",
+                answer: "Competência privativa da União (legislativa) – Art. 22, XXV, CF/88."
+            },
+            {
+                question: "Preservar as florestas, a fauna e a flora",
+                answer: "Competência comum (administrativa) da União, Estados, DF e Municípios – Art. 23, VII, CF/88."
+            },
+            {
+                question: "Nacionalidade, cidadania e naturalização",
+                answer: "Competência privativa da União (legislativa) – Art. 22, XIII, CF/88."
+            },
+            {
+                question: "Ao Distrito Federal caberá a representação judicial e a defesa judicial e extrajudicial de seus direitos",
+                answer: "Competência de representação judicial do DF – Art. 32, § 4º, CF/88."
+            },
+            {
+                question: "Jazidas, minas, outros recursos minerais e metalurgia",
+                answer: "Competência privativa da União (legislativa) – Art. 22, XII, CF/88."
+            },
+            {
+                question: "Promover programas de construção de moradias e a melhoria das condições habitacionais e de saneamento básico",
+                answer: "Competência comum (administrativa) da União, Estados, DF e Municípios – Art. 23, IX, CF/88."
+            },
+            {
+                question: "Conceder anistia",
+                answer: "Competência da União (material/administrativa) – Art. 21, XVII, CF/88."
+            },
+            {
+                question: "Competência legislativa plena dos Estados, na ausência de lei federal sobre normas gerais",
+                answer: "Competência concorrente (plena até edição de lei federal) – Art. 24, § 3º, CF/88."
+            },
+            {
+                question: "Organizar e manter a polícia civil, a polícia penal, a polícia militar e o corpo de bombeiros militar do DF, bem como prestar assistência financeira ao DF por meio de fundo próprio",
+                answer: "Competência da União (material/administrativa) – Art. 21, XIV, CF/88."
+            },
+            {
+                question: "Diretrizes e bases da educação nacional",
+                answer: "Competência privativa da União (legislativa) – Art. 22, XXIV, CF/88."
+            },
+            {
+                question: "Organizar e fiscalizar a proteção e o tratamento de dados pessoais, nos termos da lei",
+                answer: "Competência da União (material/administrativa) – Art. 21, XXVI, CF/88."
+            },
+            {
+                question: "Competência suplementar dos Estados nas matérias de competência concorrente",
+                answer: "Competência concorrente (normas gerais pela União; suplementar pelos Estados) – Art. 24, § 2º, CF/88."
+            },
+            {
+                question: "Serviço postal",
+                answer: "Competência privativa da União (legislativa) – Art. 22, V, CF/88."
+            },
+            {
+                question: "Explorar, diretamente ou mediante autorização, concessão ou permissão, os serviços de telecomunicações",
+                answer: "Competência da União (material/administrativa) – Art. 21, XI, CF/88."
+            },
+            {
+                question: "Explorar a navegação aérea, aeroespacial e a infraestrutura aeroportuária",
+                answer: "Competência da União (material/administrativa) – Art. 21, XII, c, CF/88."
+            },
+            {
+                question: "Propaganda comercial",
+                answer: "Competência privativa da União (legislativa) – Art. 22, XXIX, CF/88."
+            },
+            {
+                question: "Explorar os serviços de transporte ferroviário e aquaviário entre portos brasileiros e fronteiras nacionais, ou que transponham limites de Estado ou Território",
+                answer: "Competência da União (material/administrativa) – Art. 21, XII, d, CF/88."
+            },
+            {
+                question: "Organizar, manter e executar a inspeção do trabalho",
+                answer: "Competência da União (material/administrativa) – Art. 21, XXIV, CF/88."
+            },
+            {
+                question: "Competência para legislar sobre orçamento",
+                answer: "Competência concorrente da União, Estados e DF (legislativa) – Art. 24, II, CF/88."
+            },
+            {
+                question: "Política de crédito, câmbio, seguros e transferência de valores",
+                answer: "Competência privativa da União (legislativa) – Art. 22, VII, CF/88."
+            },
+            {
+                question: "Explorar os serviços de transporte rodoviário interestadual e internacional de passageiros",
+                answer: "Competência da União (material/administrativa) – Art. 21, XII, e, CF/88."
+            },
+            {
+                question: "Trânsito e transporte",
+                answer: "Competência privativa da União (legislativa) – Art. 22, XI, CF/88."
+            },
+            {
+                question: "Competência da União para legislar sobre normas gerais",
+                answer: "Competência concorrente (normas gerais pela União) – Art. 24, § 1º, CF/88."
+            },
+            {
+                question: "Competência legislativa do DF sobre utilização de suas polícias (civil, militar e bombeiros) mediante lei federal",
+                answer: "Organização da segurança pública no DF – Art. 32, § 2º, CF/88."
+            },
+            {
+                question: "Instituir sistema nacional de gerenciamento de recursos hídricos e definir critérios de outorga de direitos de uso",
+                answer: "Competência da União (material/administrativa) – Art. 21, XIX, CF/88."
+            },
+            {
+                question: "Competência plena dos Estados até edição de lei federal sobre normas gerais",
+                answer: "Competência concorrente (legislativa plena) – Art. 24, § 3º, CF/88."
+            },
+            {
+                question: "Competência da União para elaborar e executar planos nacionais e regionais de ordenação do território e desenvolvimento econômico e social",
+                answer: "Competência da União (material/administrativa) – Art. 21, IX, CF/88."
+            },
+            {
+                question: "Competência comum para combater as causas da pobreza e fatores de marginalização",
+                answer: "Competência comum (administrativa) – Art. 23, X, CF/88."
+            },
+            {
+                question: "Organizar e manter os serviços oficiais de estatística, geografia, geologia e cartografia de âmbito nacional",
+                answer: "Competência da União (material/administrativa) – Art. 21, XV, CF/88."
+            },
+            {
+                question: "Competência para legislar sobre desapropriação",
+                answer: "Competência privativa da União (legislativa) – Art. 22, II, CF/88."
+            },
+            {
+                question: "Competência privativa da União para legislar sobre direito civil, comercial, penal, processual, eleitoral, agrário, marítimo, aeronáutico, espacial e do trabalho",
+                answer: "Competência privativa da União (legislativa) – Art. 22, I, CF/88."
+            },
+            {
+                question: "Competência comum para proteger documentos, obras e outros bens de valor histórico, artístico e cultural, monumentos, paisagens notáveis e sítios arqueológicos",
+                answer: "Competência comum (administrativa) – Art. 23, III, CF/88."
+            },
+            {
+                question: "Competência da União para manter o serviço postal e o correio aéreo nacional",
+                answer: "Competência da União (material/administrativa) – Art. 21, X, CF/88."
+            },
+            {
+                question: "Competência privativa da União para legislar sobre seguridade social",
+                answer: "Competência privativa da União (legislativa) – Art. 22, XXIII, CF/88."
+            },
+            {
+                question: "Competência da União para executar os serviços de polícia marítima, aeroportuária e de fronteiras",
+                answer: "Competência da União (material/administrativa) – Art. 21, XXII, CF/88."
+            },
+            {
+                question: "Competência privativa da União para legislar sobre diretrizes da política nacional de transportes",
+                answer: "Competência privativa da União (legislativa) – Art. 22, IX, CF/88."
+            },
+            {
+                question: "Competência privativa da União para legislar sobre emigração, imigração, entrada, extradição e expulsão de estrangeiros",
+                answer: "Competência privativa da União (legislativa) – Art. 22, XV, CF/88."
+            },
+            {
+                question: "Competência comum para estabelecer e implantar política de educação para a segurança do trânsito",
+                answer: "Competência comum (administrativa) – Art. 23, XII, CF/88."
+            },
+            {
+                question: "Competência da União para decretar o estado de sítio, o estado de defesa e a intervenção federal",
+                answer: "Competência da União (material/administrativa) – Art. 21, V, CF/88."
+            },
+            {
+                question: "Competência comum para registrar, acompanhar e fiscalizar as concessões de pesquisa e exploração de recursos hídricos e minerais",
+                answer: "Competência comum (administrativa) – Art. 23, XI, CF/88."
+            },
+            {
+                question: "Competência da União para conceder anistia",
+                answer: "Competência da União (material/administrativa) – Art. 21, XVII, CF/88."
+            },
+            {
+                question: "Competência da União para organizar e manter a polícia civil, a polícia penal, a polícia militar e o corpo de bombeiros do DF",
+                answer: "Competência da União (material/administrativa) – Art. 21, XIV, CF/88."
+            }
+        ];
+
+        let currentCardIndex = 0;
+        let studiedCardsSet = new Set();
+        let isFlipped = false;
+
+        function updateCard() {
+            const card = flashcards[currentCardIndex];
+            document.getElementById('cardQuestion').textContent = card.question;
+            document.getElementById('cardAnswer').textContent = card.answer;
+            document.getElementById('currentCard').textContent = currentCardIndex + 1;
+            updateProgress();
+            
+            // Reset flip state
+            const flashcard = document.getElementById('flashcard');
+            flashcard.classList.remove('flipped');
+            isFlipped = false;
+        }
+
+        function flipCard() {
+            const flashcard = document.getElementById('flashcard');
+            flashcard.classList.toggle('flipped');
+            isFlipped = !isFlipped;
+            
+            if (isFlipped) {
+                studiedCardsSet.add(currentCardIndex);
+                document.getElementById('studiedCards').textContent = studiedCardsSet.size;
+                updateProgress();
+            }
+        }
+
+        function nextCard() {
+            currentCardIndex = (currentCardIndex + 1) % flashcards.length;
+            updateCard();
+        }
+
+        function previousCard() {
+            currentCardIndex = (currentCardIndex - 1 + flashcards.length) % flashcards.length;
+            updateCard();
+        }
+
+        function shuffleCards() {
+            for (let i = flashcards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [flashcards[i], flashcards[j]] = [flashcards[j], flashcards[i]];
+            }
+            currentCardIndex = 0;
+            updateCard();
+        }
+
+        function resetProgress() {
+            studiedCardsSet.clear();
+            currentCardIndex = 0;
+            document.getElementById('studiedCards').textContent = 0;
+            updateCard();
+        }
+
+        function updateProgress() {
+            const progress = (studiedCardsSet.size / flashcards.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            switch(e.key) {
+                case 'ArrowLeft':
+                    previousCard();
+                    break;
+                case 'ArrowRight':
+                    nextCard();
+                    break;
+                case ' ':
+                case 'Enter':
+                    e.preventDefault();
+                    flipCard();
+                    break;
+                case 'r':
+                case 'R':
+                    shuffleCards();
+                    break;
+            }
+        });
+
+        // Initialize
+        updateCard();
+    </script>
+</body>
+</html>
